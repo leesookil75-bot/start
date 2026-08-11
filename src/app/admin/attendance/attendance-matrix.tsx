@@ -86,7 +86,7 @@ export default function AttendanceMatrix({ year, month, data }: AttendanceMatrix
         userMap.get(day)!.push(r);
     });
 
-    const getCellContent = (userId: string, day: number) => {
+    const getCellContent = (userId: string, day: number): { text: string; isLate: boolean; isEmpty: boolean; inRec?: any; outRec?: any } => {
         const records = recordMap.get(userId)?.get(day) || [];
         if (records.length === 0) return { text: '', isLate: false, isEmpty: true };
 
@@ -123,7 +123,25 @@ export default function AttendanceMatrix({ year, month, data }: AttendanceMatrix
         return {
             text: display,
             isLate,
-            isEmpty: false
+            isEmpty: false,
+            inRec: firstIn,
+            outRec: lastOut
+        };
+    };
+
+    // 위치 상세 팝업 상태
+    const [locationDetail, setLocationDetail] = useState<{ userName: string; day: number; inRec: any; outRec: any; radius: number } | null>(null);
+
+    // 거리 뱃지 텍스트/색상 (반경 기준)
+    const distanceBadge = (inRec: any, outRec: any, radius: number) => {
+        const parts: { label: string; dist: number }[] = [];
+        if (inRec && inRec.distanceM !== null && inRec.distanceM !== undefined) parts.push({ label: '출', dist: inRec.distanceM });
+        if (outRec && outRec.distanceM !== null && outRec.distanceM !== undefined) parts.push({ label: '퇴', dist: outRec.distanceM });
+        if (parts.length === 0) return null;
+        const over = parts.some(p => p.dist > radius);
+        return {
+            text: parts.map(p => `${p.label}${p.dist}m`).join(' '),
+            over,
         };
     };
 
@@ -359,6 +377,20 @@ export default function AttendanceMatrix({ year, month, data }: AttendanceMatrix
                                                 ) : (
                                                     <div className={styles.cellContent}>
                                                         {cell.text || <span className={styles.empty}>-</span>}
+                                                        {(() => {
+                                                            const radius = user.allowedRadius || 100;
+                                                            const badge = distanceBadge(cell.inRec, cell.outRec, radius);
+                                                            if (!badge) return null;
+                                                            return (
+                                                                <div
+                                                                    onClick={(e) => { e.stopPropagation(); setLocationDetail({ userName: user.name, day, inRec: cell.inRec, outRec: cell.outRec, radius }); }}
+                                                                    title="위치 상세 보기"
+                                                                    style={{ fontSize: '0.68rem', marginTop: '2px', cursor: 'pointer', color: badge.over ? '#dc2626' : '#16a34a', fontWeight: 600 }}
+                                                                >
+                                                                    📍{badge.text}
+                                                                </div>
+                                                            );
+                                                        })()}
                                                     </div>
                                                 )}
                                             </td>
@@ -370,6 +402,53 @@ export default function AttendanceMatrix({ year, month, data }: AttendanceMatrix
                     </tbody>
                 </table>
             </div>
+
+            {locationDetail && (() => {
+                const d = locationDetail;
+                const monthName = month;
+                const row = (label: string, rec: any) => {
+                    if (!rec) return (
+                        <div style={{ padding: '10px 0', borderBottom: '1px solid #f3f4f6', color: '#9ca3af' }}>
+                            <b style={{ color: '#374151' }}>{label}</b> — 기록 없음
+                        </div>
+                    );
+                    const hasLoc = rec.lat !== null && rec.lat !== undefined && rec.lng !== null && rec.lng !== undefined;
+                    const over = rec.distanceM !== null && rec.distanceM !== undefined && rec.distanceM > d.radius;
+                    const time = new Date(rec.timestamp).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Seoul' });
+                    return (
+                        <div style={{ padding: '10px 0', borderBottom: '1px solid #f3f4f6' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                <b style={{ color: '#374151' }}>{label} {time}</b>
+                                {hasLoc ? (
+                                    <span style={{ fontWeight: 700, color: over ? '#dc2626' : '#16a34a' }}>
+                                        {over ? '반경 밖' : '반경 내'} · {rec.distanceM}m
+                                    </span>
+                                ) : (
+                                    <span style={{ color: '#9ca3af' }}>위치 없음(수기/일괄)</span>
+                                )}
+                            </div>
+                            {hasLoc && (
+                                <div style={{ marginTop: '4px', fontSize: '0.85rem', color: '#6b7280' }}>
+                                    좌표: {rec.lat.toFixed(6)}, {rec.lng.toFixed(6)}
+                                    {' · '}
+                                    <a href={`https://www.google.com/maps?q=${rec.lat},${rec.lng}`} target="_blank" rel="noreferrer" style={{ color: '#2563eb', fontWeight: 600 }}>지도에서 보기 ↗</a>
+                                </div>
+                            )}
+                        </div>
+                    );
+                };
+                return (
+                    <div onClick={() => setLocationDetail(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
+                        <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', borderRadius: '12px', padding: '24px', width: '100%', maxWidth: '440px', boxShadow: '0 10px 30px rgba(0,0,0,0.2)' }}>
+                            <h3 style={{ margin: '0 0 4px', fontSize: '1.2rem', fontWeight: 800, color: '#111' }}>📍 출퇴근 위치</h3>
+                            <p style={{ margin: '0 0 12px', fontSize: '0.9rem', color: '#6b7280' }}>{d.userName} · {monthName}월 {d.day}일 · 근무지 반경 {d.radius}m</p>
+                            {row('출근', d.inRec)}
+                            {row('퇴근', d.outRec)}
+                            <button onClick={() => setLocationDetail(null)} style={{ marginTop: '18px', width: '100%', padding: '0.7rem', borderRadius: '8px', border: '1px solid #d1d5db', background: '#f3f4f6', color: '#374151', fontWeight: 600, cursor: 'pointer' }}>닫기</button>
+                        </div>
+                    </div>
+                );
+            })()}
 
             {showBulkModal && (
                 <div

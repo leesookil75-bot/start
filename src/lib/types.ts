@@ -50,6 +50,9 @@ export type AttendanceRecord = {
     userId: string;
     type: 'CHECK_IN' | 'CHECK_OUT';
     timestamp: string;
+    lat?: number | null;
+    lng?: number | null;
+    distanceM?: number | null;
 };
 
 export type Notice = {

@@ -1056,7 +1056,10 @@ export async function getAttendanceRecords(userId?: string, agencyId?: string): 
           id: r.id,
           userId: r.user_id,
           type: r.type,
-          timestamp: r.timestamp.toString()
+          timestamp: r.timestamp.toString(),
+          lat: r.lat ?? null,
+          lng: r.lng ?? null,
+          distanceM: r.distance_m ?? null
         }));
       }
 
@@ -1072,7 +1075,10 @@ export async function getAttendanceRecords(userId?: string, agencyId?: string): 
         id: r.id,
         userId: r.user_id,
         type: r.type,
-        timestamp: r.timestamp.toString()
+        timestamp: r.timestamp.toString(),
+        lat: r.lat ?? null,
+        lng: r.lng ?? null,
+        distanceM: r.distance_m ?? null
       }));
     } catch (e) {
       console.warn('DB Error getting attendance (ignoring):', e);
