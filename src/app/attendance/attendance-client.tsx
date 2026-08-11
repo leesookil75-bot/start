@@ -142,7 +142,9 @@ export default function AttendanceClient({ isWorking: initialIsWorking, todayDat
 
         setMessage(null);
         startTransition(async () => {
-            const result = action === 'checkIn' ? await checkInAction() : await checkOutAction();
+            const lat = myLocation ? myLocation.lat : null;
+            const lng = myLocation ? myLocation.lng : null;
+            const result = action === 'checkIn' ? await checkInAction(lat, lng) : await checkOutAction(lat, lng);
             if (!result.success) {
                 setMessage(result.error || '작업 실패');
             } else {

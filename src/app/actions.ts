@@ -704,35 +704,65 @@ export async function debugConnection() {
 // --- Attendance Actions ---
 import { addAttendanceRecord, getAttendanceRecords, getLatestAttendance } from '@/lib/data';
 
-export async function checkInAction(): Promise<{ success: boolean; error?: string }> {
+// 두 지점 간 거리(m) — Haversine
+function attendanceDistanceM(lat1: number, lng1: number, lat2: number, lng2: number): number {
+    const R = 6371000;
+    const toRad = (d: number) => d * (Math.PI / 180);
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+// 출퇴근 기록(서버측 근무지 반경 검증 + 위치 저장)
+async function recordAttendance(
+    type: 'CHECK_IN' | 'CHECK_OUT',
+    lat: number | null,
+    lng: number | null
+): Promise<{ success: boolean; error?: string }> {
     const user = await getCurrentUser();
     if (!user) return { success: false, error: 'Unauthorized' };
 
-    const latest = await getLatestAttendance(user.id);
-    // Optional: Prevent double check-in if needed, but for now we allow it to be robust
+    const workLat = user.workLat;
+    const workLng = user.workLng;
+
+    // 근무지 미설정자는 위치 검증 불가 → 처리 불가 (반경 우회 방지)
+    if (workLat === null || workLat === undefined || workLng === null || workLng === undefined) {
+        return { success: false, error: '근무지가 설정되지 않았습니다. 관리자에게 문의하세요.' };
+    }
+
+    // 위치 미제공 시 처리 불가
+    if (lat === null || lng === null || Number.isNaN(lat) || Number.isNaN(lng)) {
+        return { success: false, error: '위치 정보가 없어 출퇴근을 기록할 수 없습니다. 위치 권한을 허용해주세요.' };
+    }
+
+    const radius = user.allowedRadius || 100;
+    const distance = Math.round(attendanceDistanceM(lat, lng, workLat, workLng));
+
+    if (distance > radius) {
+        return { success: false, error: `근무지 반경(${radius}m)을 벗어나 처리할 수 없습니다. (현재 거리: 약 ${distance}m)` };
+    }
 
     try {
-        await addAttendanceRecord(user.id, 'CHECK_IN');
+        const id = crypto.randomUUID();
+        await sql`
+            INSERT INTO attendance_records (id, user_id, type, timestamp, lat, lng, distance_m)
+            VALUES (${id}, ${user.id}, ${type}, NOW(), ${lat}, ${lng}, ${distance})
+        `;
         revalidatePath('/attendance');
         revalidatePath('/');
         return { success: true };
     } catch (e: any) {
-        return { success: false, error: e.message || 'Failed to check in' };
+        return { success: false, error: e.message || 'Failed to record attendance' };
     }
 }
 
-export async function checkOutAction(): Promise<{ success: boolean; error?: string }> {
-    const user = await getCurrentUser();
-    if (!user) return { success: false, error: 'Unauthorized' };
+export async function checkInAction(lat?: number | null, lng?: number | null): Promise<{ success: boolean; error?: string }> {
+    return recordAttendance('CHECK_IN', lat ?? null, lng ?? null);
+}
 
-    try {
-        await addAttendanceRecord(user.id, 'CHECK_OUT');
-        revalidatePath('/attendance');
-        revalidatePath('/');
-        return { success: true };
-    } catch (e: any) {
-        return { success: false, error: e.message || 'Failed to check out' };
-    }
+export async function checkOutAction(lat?: number | null, lng?: number | null): Promise<{ success: boolean; error?: string }> {
+    return recordAttendance('CHECK_OUT', lat ?? null, lng ?? null);
 }
 
 export async function getMyAttendanceAction() {

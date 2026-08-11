@@ -72,6 +72,10 @@ export async function initializeDB() {
                 timestamp TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
             );
         `;
+        // 출퇴근 위치·근무지까지 거리(m) 기록용
+        await sql`ALTER TABLE attendance_records ADD COLUMN IF NOT EXISTS lat DOUBLE PRECISION;`;
+        await sql`ALTER TABLE attendance_records ADD COLUMN IF NOT EXISTS lng DOUBLE PRECISION;`;
+        await sql`ALTER TABLE attendance_records ADD COLUMN IF NOT EXISTS distance_m INTEGER;`;
 
         await sql`
             CREATE TABLE IF NOT EXISTS workplaces (

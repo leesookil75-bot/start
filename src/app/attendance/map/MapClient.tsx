@@ -210,9 +210,11 @@ export default function MapClient({ user }: MapClientProps) {
         }
 
         startTransition(async () => {
+            const lat = userLoc ? userLoc[0] : null;
+            const lng = userLoc ? userLoc[1] : null;
             const result = mode === 'CHECK_IN'
-                ? await checkInAction()
-                : await checkOutAction();
+                ? await checkInAction(lat, lng)
+                : await checkOutAction(lat, lng);
 
             if (result.success) {
                 playVoiceAnnouncement(mode);
