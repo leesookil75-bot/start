@@ -15,7 +15,7 @@ export default async function UsersPage() {
         redirect('/login');
     }
 
-    const users = await getUsers(currentUser.agencyId);
+    const users = (await getUsers(currentUser.agencyId)).filter(u => !u.isHidden);
     const workplaces = await getWorkplaces(currentUser.agencyId);
 
     return (

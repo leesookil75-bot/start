@@ -11,7 +11,7 @@ export default async function MapPage() {
     }
 
     // Load available workers to pass to map component for assignment features
-    const allUsers = await getUsers(user.agencyId);
+    const allUsers = (await getUsers(user.agencyId)).filter(u => !u.isHidden);
     const workplaces = await getWorkplaces(user.agencyId);
     
     const workers = allUsers.map((u: User) => {

@@ -24,6 +24,7 @@ type UserRow = {
   wp_address?: string;
   wp_radius?: number;
   agency_id?: string;
+  is_hidden?: boolean;
 };
 
 
@@ -137,7 +138,8 @@ export async function getUsers(agencyId?: string): Promise<User[]> {
         allowedRadius: r.workplace_id ? r.wp_radius : r.allowed_radius,
         workplaceId: r.workplace_id,
         totalLeaves: r.total_leaves ?? 15, // Default to 15 if null
-        agencyId: r.agency_id
+        agencyId: r.agency_id,
+        isHidden: r.is_hidden ?? false
       }));
     } catch (error) {
       console.warn('Postgres error (getUsers):', error);

@@ -22,6 +22,7 @@ export type User = {
     workplaceId?: string;
     totalLeaves?: number;
     agencyId?: string; // New: Multi-Tenant Tenant ID
+    isHidden?: boolean; // 목록에서 숨김(데이터·로그인은 유지)
 };
 
 export type Workplace = {

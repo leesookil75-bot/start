@@ -30,6 +30,8 @@ export async function initializeDB() {
         await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS work_address VARCHAR(255);`;
         await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS allowed_radius INTEGER DEFAULT 100;`;
         await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS total_leaves INTEGER DEFAULT 15;`;
+        // 목록에서 숨김(데이터 보존, 로그인은 유지). 관리자·테스트 계정 등 숨김용.
+        await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS is_hidden BOOLEAN DEFAULT FALSE;`;
 
         await sql`
             CREATE TABLE IF NOT EXISTS usage_records (

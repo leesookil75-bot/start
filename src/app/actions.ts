@@ -829,8 +829,8 @@ export async function getMonthlyAttendanceAction(year: number, month: number) {
     // We want all records that fall within the month in KST.
     // Simplest: Fetch all, filter in JS. For < 10k records this is fine.
 
-    // 1. Get All Users and Workplaces
-    const users = await getUsers();
+    // 1. Get All Users and Workplaces (숨김 사용자는 목록에서 제외)
+    const users = (await getUsers()).filter(u => !u.isHidden);
     const workplaces = await getWorkplaces();
 
     // 2. Get All Records (or range query if implemented)
@@ -1461,7 +1461,7 @@ export async function getMonthlyChecklistsAction(year: number, month: number) {
     const allUsers =
         currentUser.role === 'super_admin' ? await getUsers() : await getUsers(currentUser.agencyId);
     const workers = allUsers
-        .filter((u) => u.role !== 'admin' && u.role !== 'super_admin')
+        .filter((u) => u.role !== 'admin' && u.role !== 'super_admin' && !u.isHidden)
         .map((u) => ({
             id: u.id,
             name: u.name,

@@ -31,7 +31,7 @@ export default async function SuperAdminPage() {
         getAgencies(),
         getUsers()
     ]);
-    const adminUsers = allUsers.filter(u => u.role === 'admin' || u.role === 'super_admin');
+    const adminUsers = allUsers.filter(u => (u.role === 'admin' || u.role === 'super_admin') && !u.isHidden);
 
     return (
         <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem' }}>
