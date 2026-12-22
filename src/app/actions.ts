@@ -5,6 +5,8 @@ import {
 
     addRecord,
     getRecords,
+    getUserRecordsSince,
+    getUserById,
     UsageRecord,
     getUsers,
     addUser as addNewUser,
@@ -203,8 +205,7 @@ export async function getCurrentUser(): Promise<User | null> {
     const userId = (await cookies()).get(COOKIE_NAME)?.value;
     if (!userId) return null;
 
-    const users = await getUsers();
-    return users.find(u => u.id === userId) || null;
+    return getUserById(userId);
 }
 
 
@@ -528,8 +529,8 @@ export async function getTodayUserUsage(): Promise<{ count50: number; count75: n
     const user = await getCurrentUser();
     if (!user) return { count50: 0, count75: 0 };
 
-    const records = await getRecords();
     const startOfToday = getStartOfTodayKST();
+    const records = await getUserRecordsSince(user.id, startOfToday);
 
     const todayRecords = records.filter(r =>
         r.userId === user.id &&
@@ -563,9 +564,7 @@ export async function getMyStats() {
     const user = await getCurrentUser();
     if (!user) return null;
 
-    const records = await getRecords(user.agencyId);
-    const overrides = await getDailyOverrides();
-    const userRecords = records.filter(r => r.userId === user.id);
+    const overrides = await getDailyOverrides(user.id);
     const userOverrides = overrides.filter(o => o.userId === user.id);
 
     // 기준 KST 시각
@@ -590,6 +589,11 @@ export async function getMyStats() {
         const ddd = String(d.getUTCDate()).padStart(2, '0');
         thisWeekDates.push(`${dy}-${dm}-${ddd}`);
     }
+
+    // 오늘·이번 주·이번 달 합계만 쓰므로, 이번 달 1일과 이번 주 월요일 중 이른 날부터만 읽는다
+    const monthStart = `${thisMonthStrPrefix}01`;
+    const statsStart = thisWeekDates[0] < monthStart ? thisWeekDates[0] : monthStart;
+    const userRecords = await getUserRecordsSince(user.id, new Date(`${statsStart}T00:00:00+09:00`), user.agencyId);
 
     // 일자별 로우 데이터 합산
     const dailyRawCounts: Record<string, { count50: number, count75: number }> = {};
@@ -1139,8 +1143,8 @@ export async function getMyDailyAttendanceStatus(): Promise<{ status: 'IDLE' | '
     const user = await getCurrentUser();
     if (!user) return { status: 'IDLE' }; // Or handle error
 
-    const records = await getAttendanceRecords(user.id);
     const startOfToday = getStartOfTodayKST();
+    const records = await getAttendanceRecords(user.id, undefined, startOfToday);
 
     const todayRecords = records.filter(r => new Date(r.timestamp) >= startOfToday);
     todayRecords.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());

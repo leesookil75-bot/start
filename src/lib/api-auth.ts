@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { getUsers } from '@/lib/data';
+import { getUserById } from '@/lib/data';
 
 const COOKIE_NAME = 'clean-track-user-id';
 
@@ -20,8 +20,7 @@ export async function ApiGetCurrentUser(req: NextRequest) {
 
     if (!userId) return null;
 
-    const users = await getUsers();
-    return users.find(u => u.id === userId) || null;
+    return getUserById(userId);
 }
 
 // CORS 공통 헤더

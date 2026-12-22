@@ -28,55 +28,55 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
             </div>
 
             <nav className={styles.sidebarNav}>
-                <Link
+                <Link prefetch={false}
                     href="/admin"
                     className={`${styles.sidebarNavItem} ${isActive('/admin') ? styles.sidebarNavActive : ''}`}
                 >
                     📊 대시보드
                 </Link>
-                <Link
+                <Link prefetch={false}
                     href="/admin/users"
                     className={`${styles.sidebarNavItem} ${isActive('/admin/users') ? styles.sidebarNavActive : ''}`}
                 >
                     👥 사용자 관리
                 </Link>
-                <Link
+                <Link prefetch={false}
                     href="/admin/notices"
                     className={`${styles.sidebarNavItem} ${isActive('/admin/notices') ? styles.sidebarNavActive : ''}`}
                 >
                     📢 공지사항 관리
                 </Link>
-                <Link
+                <Link prefetch={false}
                     href="/admin/attendance"
                     className={`${styles.sidebarNavItem} ${isActive('/admin/attendance') ? styles.sidebarNavActive : ''}`}
                 >
                     🕒 출퇴근 기록
                 </Link>
-                <Link
+                <Link prefetch={false}
                     href="/admin/workplaces"
                     className={`${styles.sidebarNavItem} ${isActive('/admin/workplaces') ? styles.sidebarNavActive : ''}`}
                 >
                     🏢 근무지 관리
                 </Link>
-                <Link
+                <Link prefetch={false}
                     href="/admin/vacations"
                     className={`${styles.sidebarNavItem} ${isActive('/admin/vacations') ? styles.sidebarNavActive : ''}`}
                 >
                     ✈️ 휴가 관리
                 </Link>
-                <Link
+                <Link prefetch={false}
                     href="/admin/safety-trainings"
                     className={`${styles.sidebarNavItem} ${isActive('/admin/safety-trainings') ? styles.sidebarNavActive : ''}`}
                 >
                     🦺 안전교육 관리
                 </Link>
-                <Link
+                <Link prefetch={false}
                     href="/admin/checklists"
                     className={`${styles.sidebarNavItem} ${isActive('/admin/checklists') ? styles.sidebarNavActive : ''}`}
                 >
                     📋 작업전 체크리스트
                 </Link>
-                <Link
+                <Link prefetch={false}
                     href="/map"
                     className={`${styles.sidebarNavItem} ${isActive('/map') ? styles.sidebarNavActive : ''}`}
                 >
@@ -85,10 +85,10 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
 
                 <div className={styles.sidebarDivider} />
 
-                <Link href="/" className={styles.sidebarNavItem}>
+                <Link prefetch={false} href="/" className={styles.sidebarNavItem}>
                     🏠 홈으로 가기
                 </Link>
-                <Link href="/change-password" className={styles.sidebarNavItem}>
+                <Link prefetch={false} href="/change-password" className={styles.sidebarNavItem}>
                     🔒 비밀번호 변경
                 </Link>
                 <form action={logout}>

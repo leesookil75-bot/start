@@ -1,4 +1,5 @@
 import path from 'path';
+import { cache } from 'react';
 import { User, UsageRecord, Notice, DailyOverride, AttendanceRecord, Workplace, LeaveRequest, LeaveStatus, Zone, Issue, Agency } from './types';
 export type { User, UsageRecord, Notice, DailyOverride, AttendanceRecord, Workplace, LeaveRequest, LeaveStatus, Zone, Issue, Agency };
 
@@ -100,6 +101,46 @@ export async function createAgency(name: string, contactPhone: string, planType:
 }
 
 // --- User Management ---
+function mapUserRow(r: UserRow & { total_leaves: number }): User {
+  return {
+    id: r.id,
+    phoneNumber: r.phone_number,
+    name: r.name,
+    cleaningArea: r.cleaning_area,
+    role: r.role as 'admin' | 'cleaner',
+    createdAt: r.created_at.toString(),
+    password: r.password,
+    // Prioritize workplace settings if valid, otherwise fallback to user specific
+    workAddress: r.workplace_id ? r.wp_address : r.work_address,
+    workLat: r.workplace_id ? r.wp_lat : r.work_lat,
+    workLng: r.workplace_id ? r.wp_lng : r.work_lng,
+    allowedRadius: r.workplace_id ? r.wp_radius : r.allowed_radius,
+    workplaceId: r.workplace_id,
+    totalLeaves: r.total_leaves ?? 15, // Default to 15 if null
+    agencyId: r.agency_id,
+    isHidden: r.is_hidden ?? false
+  };
+}
+
+// 로그인 사용자 확인용: 전체 직원 대신 한 명만 읽는다. 한 번의 화면 렌더 안에서는 결과를 재사용한다.
+export const getUserById = cache(async (id: string): Promise<User | null> => {
+  if (!isPostgresEnabled()) {
+    return (await getUsers()).find(u => u.id === id) || null;
+  }
+  try {
+    const { rows } = await sql<UserRow & { total_leaves: number }>`
+      SELECT u.*, w.lat as wp_lat, w.lng as wp_lng, w.address as wp_address, w.radius as wp_radius
+      FROM users u
+      LEFT JOIN workplaces w ON u.workplace_id = w.id
+      WHERE u.id = ${id}
+    `;
+    return rows[0] ? mapUserRow(rows[0]) : null;
+  } catch (error) {
+    console.warn('Postgres error (getUserById):', error);
+    return null;
+  }
+});
+
 export async function getUsers(agencyId?: string): Promise<User[]> {
   if (isPostgresEnabled()) {
     try {
@@ -123,24 +164,7 @@ export async function getUsers(agencyId?: string): Promise<User[]> {
           rows = res.rows;
       }
 
-      return rows.map(r => ({
-        id: r.id,
-        phoneNumber: r.phone_number,
-        name: r.name,
-        cleaningArea: r.cleaning_area,
-        role: r.role as 'admin' | 'cleaner',
-        createdAt: r.created_at.toString(),
-        password: r.password,
-        // Prioritize workplace settings if valid, otherwise fallback to user specific
-        workAddress: r.workplace_id ? r.wp_address : r.work_address,
-        workLat: r.workplace_id ? r.wp_lat : r.work_lat,
-        workLng: r.workplace_id ? r.wp_lng : r.work_lng,
-        allowedRadius: r.workplace_id ? r.wp_radius : r.allowed_radius,
-        workplaceId: r.workplace_id,
-        totalLeaves: r.total_leaves ?? 15, // Default to 15 if null
-        agencyId: r.agency_id,
-        isHidden: r.is_hidden ?? false
-      }));
+      return rows.map(mapUserRow);
     } catch (error) {
       console.warn('Postgres error (getUsers):', error);
       return [];
@@ -428,6 +452,40 @@ export async function updateUser(id: string, updates: Partial<Omit<User, 'id' | 
 }
 
 // --- Usage Records ---
+// 내 기록만 필요한 화면용: 사용자·기간을 DB에서 걸러 전체 기록을 읽지 않는다.
+// agencyId를 주면 getRecords(agencyId)와 같은 업체 조건을 함께 적용한다.
+export async function getUserRecordsSince(userId: string, since: Date, agencyId?: string): Promise<UsageRecord[]> {
+  if (!isPostgresEnabled()) {
+    const all = await getRecords(agencyId);
+    return all.filter(r => r.userId === userId && new Date(r.timestamp) >= since);
+  }
+  try {
+    const sinceIso = since.toISOString();
+    const { rows } = agencyId
+      ? await sql`
+          SELECT r.* FROM usage_records r
+          JOIN users u ON r.user_id = u.id
+          WHERE r.user_id = ${userId} AND u.agency_id = ${agencyId} AND r.timestamp >= ${sinceIso}
+          ORDER BY r.timestamp DESC
+        `
+      : await sql`
+          SELECT * FROM usage_records
+          WHERE user_id = ${userId} AND timestamp >= ${sinceIso}
+          ORDER BY timestamp DESC
+        `;
+    return rows.map(r => ({
+      id: r.id,
+      size: r.size,
+      timestamp: r.timestamp.toString(),
+      userId: r.user_id,
+      userName: r.user_name
+    }));
+  } catch (e) {
+    console.warn('DB Error getting user records (ignoring):', e);
+    return [];
+  }
+}
+
 export async function getRecords(agencyId?: string): Promise<UsageRecord[]> {
   if (isPostgresEnabled()) {
     try {
@@ -916,6 +974,21 @@ export async function updateLeaveRequestStatus(id: string, status: LeaveStatus):
 
 const NOTICES_FILE_PATH = path.join(process.cwd(), 'notices.json');
 
+// 홈 배너용: 맨 위 공지의 id·제목만 읽는다(사진 데이터 제외). 정렬은 getNotices()와 같다.
+export async function getTopNotice(): Promise<{ id: string; title: string } | null> {
+  if (!isPostgresEnabled()) {
+    const first = (await getNotices())[0];
+    return first ? { id: first.id, title: first.title } : null;
+  }
+  try {
+    const { rows } = await sql`SELECT id, title FROM notices ORDER BY is_pinned DESC, created_at DESC LIMIT 1`;
+    return rows[0] ? { id: rows[0].id, title: rows[0].title } : null;
+  } catch (e) {
+    console.warn('DB Error getting top notice (ignoring):', e);
+    return null;
+  }
+}
+
 export async function getNotices(agencyId?: string): Promise<Notice[]> {
   if (isPostgresEnabled()) {
     try {
@@ -1048,12 +1121,14 @@ export async function updateNotice(id: string, updates: Partial<Notice>): Promis
 // --- Attendance ---
 const ATTENDANCE_FILE_PATH = path.join(process.cwd(), 'attendance.json');
 
-export async function getAttendanceRecords(userId?: string, agencyId?: string): Promise<AttendanceRecord[]> {
+export async function getAttendanceRecords(userId?: string, agencyId?: string, since?: Date): Promise<AttendanceRecord[]> {
   if (isPostgresEnabled()) {
     try {
       // If filtering by userId is needed strictly in SQL
       if (userId) {
-        const { rows } = await sql`SELECT * FROM attendance_records WHERE user_id = ${userId} ORDER BY timestamp DESC`;
+        const { rows } = since
+          ? await sql`SELECT * FROM attendance_records WHERE user_id = ${userId} AND timestamp >= ${since.toISOString()} ORDER BY timestamp DESC`
+          : await sql`SELECT * FROM attendance_records WHERE user_id = ${userId} ORDER BY timestamp DESC`;
         return rows.map(r => ({
           id: r.id,
           userId: r.user_id,
@@ -1188,11 +1263,13 @@ export async function deleteAttendanceRecord(id: string): Promise<void> {
 
 const DAILY_OVERRIDES_FILE_PATH = path.join(process.cwd(), 'daily_overrides.json');
 
-export async function getDailyOverrides(): Promise<DailyOverride[]> {
+export async function getDailyOverrides(userId?: string): Promise<DailyOverride[]> {
   if (isPostgresEnabled()) {
     try {
       // Postgres implementation - assumed table 'daily_overrides'
-      const { rows } = await sql`SELECT * FROM daily_overrides`;
+      const { rows } = userId
+        ? await sql`SELECT * FROM daily_overrides WHERE user_id = ${userId}`
+        : await sql`SELECT * FROM daily_overrides`;
       return rows.map(r => ({
         date: r.date, // formatting might be needed depending on DB type
         userId: r.user_id,

@@ -113,7 +113,7 @@ export default function ClientHome({ initialUsage, stats, attendanceStatus, acti
     const renderAttendanceButton = () => {
         if (attendanceStatus.status === 'IDLE') {
             return (
-                <Link href="/attendance/map?mode=CHECK_IN" className={styles.attendanceBtn}>
+                <Link prefetch={false} href="/attendance/map?mode=CHECK_IN" className={styles.attendanceBtn}>
                     <div className={styles.attendanceIcon}>🕒</div>
                     <div className={styles.attendanceText}>출근하기</div>
                 </Link>
@@ -139,14 +139,14 @@ export default function ClientHome({ initialUsage, stats, attendanceStatus, acti
                 );
             }
             return (
-                <Link href="/attendance/map?mode=CHECK_OUT" className={`${styles.attendanceBtn} ${styles.checkOutBtn}`}>
+                <Link prefetch={false} href="/attendance/map?mode=CHECK_OUT" className={`${styles.attendanceBtn} ${styles.checkOutBtn}`}>
                     <div className={styles.attendanceIcon}>🏃</div>
                     <div className={styles.attendanceText}>퇴근하기</div>
                 </Link>
             );
         } else {
             return (
-                <Link href="/attendance" className={`${styles.attendanceBtn} ${styles.doneBtn}`}>
+                <Link prefetch={false} href="/attendance" className={`${styles.attendanceBtn} ${styles.doneBtn}`}>
                     <div className={styles.attendanceIcon}>✅</div>
                     <div className={styles.attendanceText}>오늘 근무 완료</div>
                     {attendanceStatus.startTime && attendanceStatus.endTime && (
@@ -186,16 +186,16 @@ export default function ClientHome({ initialUsage, stats, attendanceStatus, acti
                         📊 배출량 통계
                     </button>
                     <div className={styles.sidebarDivider} />
-                    <Link href="/attendance" className={styles.sidebarNavItem}>
+                    <Link prefetch={false} href="/attendance" className={styles.sidebarNavItem}>
                         📅 출퇴근 기록
                     </Link>
-                    <Link href="/map" className={styles.sidebarNavItem}>
+                    <Link prefetch={false} href="/map" className={styles.sidebarNavItem}>
                         🗺️ 내 청소 구역
                     </Link>
-                    <Link href="/notices" className={styles.sidebarNavItem}>
+                    <Link prefetch={false} href="/notices" className={styles.sidebarNavItem}>
                         📢 공지사항
                     </Link>
-                    <Link href="/change-password" className={styles.sidebarNavItem}>
+                    <Link prefetch={false} href="/change-password" className={styles.sidebarNavItem}>
                         🔒 비밀번호 변경
                     </Link>
                     {(user.role === 'admin' || user.role === 'super_admin') && (
@@ -221,19 +221,19 @@ export default function ClientHome({ initialUsage, stats, attendanceStatus, acti
                         <span className={styles.userArea}>({user.cleaningArea})</span>
                     </div>
                     <div className={styles.headerActions}>
-                        <Link href="/map" className={styles.iconLink} aria-label="지도">
+                        <Link prefetch={false} href="/map" className={styles.iconLink} aria-label="지도">
                             <span style={{ fontSize: '1.2rem' }}>🗺️</span>
                         </Link>
-                        <Link href="/attendance" className={styles.iconLink} aria-label="출퇴근">
+                        <Link prefetch={false} href="/attendance" className={styles.iconLink} aria-label="출퇴근">
                             <span style={{ fontSize: '1.2rem' }}>🕒</span>
                         </Link>
-                        <Link href="/notices" className={styles.iconLink} aria-label="공지사항">
+                        <Link prefetch={false} href="/notices" className={styles.iconLink} aria-label="공지사항">
                             <BellIcon />
                         </Link>
-                        <Link href="/vacations/apply" className={styles.iconLink} aria-label="휴가 신청">
+                        <Link prefetch={false} href="/vacations/apply" className={styles.iconLink} aria-label="휴가 신청">
                             <PlaneIcon />
                         </Link>
-                        <Link href="/change-password" className={styles.iconLink} aria-label="비밀번호 변경">
+                        <Link prefetch={false} href="/change-password" className={styles.iconLink} aria-label="비밀번호 변경">
                             <KeyIcon />
                         </Link>
                         {(user.role === 'admin' || user.role === 'super_admin') && (
@@ -260,7 +260,7 @@ export default function ClientHome({ initialUsage, stats, attendanceStatus, acti
 
                 {/* 작업 전 안전점검 체크리스트 */}
                 <div className={styles.noticeContainer} style={{ marginBottom: '16px' }}>
-                    <Link
+                    <Link prefetch={false}
                         href="/checklist"
                         style={{
                             width: '100%',
@@ -318,7 +318,7 @@ export default function ClientHome({ initialUsage, stats, attendanceStatus, acti
 
                 {recentNotice && (
                     <div className={styles.noticeContainer}>
-                        <Link href={`/notices/${recentNotice.id}`} className={styles.noticeBanner}>
+                        <Link prefetch={false} href={`/notices/${recentNotice.id}`} className={styles.noticeBanner}>
                             <div className={styles.noticeIcon}>📢</div>
                             <div className={styles.noticeText}>
                                 <span className={styles.scrollingText}>{recentNotice.title}   ---   {recentNotice.title}   ---   {recentNotice.title}</span>
@@ -451,7 +451,7 @@ export default function ClientHome({ initialUsage, stats, attendanceStatus, acti
                             오늘 <b>작업 전 안전점검</b>을 완료해야 퇴근할 수 있습니다.<br />
                             지금 점검을 진행해 주세요.
                         </p>
-                        <Link
+                        <Link prefetch={false}
                             href="/checklist"
                             style={{ display: 'block', width: '100%', padding: '15px', background: '#2b6cb0', color: '#fff', borderRadius: '12px', fontSize: '1.05rem', fontWeight: 700, textDecoration: 'none', marginBottom: '10px' }}
                         >

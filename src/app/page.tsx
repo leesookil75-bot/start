@@ -49,11 +49,8 @@ export default async function Home() {
   const hasPreworkChecklist = preworkChecklist !== null;
 
   // Get recent notices
-  const { getNotices } = await import('@/lib/data');
-  const notices = await getNotices();
-  // Filter out recent notices if they are already dismissed? 
-  // For now just pass the latest one.
-  const recentNotice = notices.length > 0 ? notices[0] : null;
+  const { getTopNotice } = await import('@/lib/data');
+  const recentNotice = await getTopNotice();
   // I'll keep fetching it just in case, but ClientHome will handle the UI change.
 
   return (

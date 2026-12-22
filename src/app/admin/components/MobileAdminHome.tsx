@@ -27,49 +27,49 @@ export default function MobileAdminHome({ userName, agencyName, userRole, onLogo
             </header>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <Link href="/admin/safety-trainings" style={{ textDecoration: 'none' }}>
+                <Link prefetch={false} href="/admin/safety-trainings" style={{ textDecoration: 'none' }}>
                     <div style={{ background: '#1e1e1e', borderRadius: '16px', padding: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', aspectRatio: '1', border: '1px solid rgba(255,255,255,0.1)' }}>
                         <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>🦺</div>
                         <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#fff' }}>안전교육 관리</div>
                     </div>
                 </Link>
 
-                <Link href="/admin/checklists" style={{ textDecoration: 'none' }}>
+                <Link prefetch={false} href="/admin/checklists" style={{ textDecoration: 'none' }}>
                     <div style={{ background: '#1e1e1e', borderRadius: '16px', padding: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', aspectRatio: '1', border: '1px solid rgba(255,255,255,0.1)' }}>
                         <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>📋</div>
                         <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#fff' }}>작업전 체크리스트</div>
                     </div>
                 </Link>
 
-                <Link href="/admin/users" style={{ textDecoration: 'none' }}>
+                <Link prefetch={false} href="/admin/users" style={{ textDecoration: 'none' }}>
                     <div style={{ background: '#1e1e1e', borderRadius: '16px', padding: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', aspectRatio: '1', border: '1px solid rgba(255,255,255,0.1)' }}>
                         <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>👥</div>
                         <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#fff' }}>사용자 관리</div>
                     </div>
                 </Link>
 
-                <Link href="/admin/attendance" style={{ textDecoration: 'none' }}>
+                <Link prefetch={false} href="/admin/attendance" style={{ textDecoration: 'none' }}>
                     <div style={{ background: '#1e1e1e', borderRadius: '16px', padding: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', aspectRatio: '1', border: '1px solid rgba(255,255,255,0.1)' }}>
                         <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>⏱️</div>
                         <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#fff' }}>출퇴근 현황</div>
                     </div>
                 </Link>
 
-                <Link href="/admin/vacations" style={{ textDecoration: 'none' }}>
+                <Link prefetch={false} href="/admin/vacations" style={{ textDecoration: 'none' }}>
                     <div style={{ background: '#1e1e1e', borderRadius: '16px', padding: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', aspectRatio: '1', border: '1px solid rgba(255,255,255,0.1)' }}>
                         <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>🌴</div>
                         <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#fff' }}>휴가 관리</div>
                     </div>
                 </Link>
 
-                <Link href="/admin/notices" style={{ textDecoration: 'none' }}>
+                <Link prefetch={false} href="/admin/notices" style={{ textDecoration: 'none' }}>
                     <div style={{ background: '#1e1e1e', borderRadius: '16px', padding: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', aspectRatio: '1', border: '1px solid rgba(255,255,255,0.1)' }}>
                         <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>📢</div>
                         <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#fff' }}>공지사항</div>
                     </div>
                 </Link>
 
-                <Link href="/map" style={{ textDecoration: 'none' }}>
+                <Link prefetch={false} href="/map" style={{ textDecoration: 'none' }}>
                     <div style={{ background: '#1e1e1e', borderRadius: '16px', padding: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', aspectRatio: '1', border: '1px solid rgba(255,255,255,0.1)' }}>
                         <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>🗺️</div>
                         <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#fff' }}>지도 관제</div>
@@ -94,7 +94,7 @@ export default function MobileAdminHome({ userName, agencyName, userRole, onLogo
                                 )}
                             </div>
 
-                            <Link href="/change-password" style={{ textDecoration: 'none' }}>
+                            <Link prefetch={false} href="/change-password" style={{ textDecoration: 'none' }}>
                                 <button style={{ width: '100%', padding: '1rem', background: 'rgba(59, 130, 246, 0.1)', color: '#3b82f6', border: '1px solid rgba(59, 130, 246, 0.3)', borderRadius: '12px', fontSize: '1rem', fontWeight: 'bold', cursor: 'pointer' }}>
                                     비밀번호 변경
                                 </button>

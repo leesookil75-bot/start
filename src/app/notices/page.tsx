@@ -12,14 +12,14 @@ export default async function NoticesPage() {
         <div className={styles.container}>
             <header className={styles.header}>
                 <h1 className={styles.title}>공지사항</h1>
-                <Link href="/" className={styles.backLink} aria-label="홈으로">
+                <Link prefetch={false} href="/" className={styles.backLink} aria-label="홈으로">
                     <HomeIcon />
                 </Link>
             </header>
 
             <div className={styles.noticeList}>
                 {notices.map(notice => (
-                    <Link href={`/notices/${notice.id}`} key={notice.id} style={{ textDecoration: 'none' }}>
+                    <Link prefetch={false} href={`/notices/${notice.id}`} key={notice.id} style={{ textDecoration: 'none' }}>
                         <article className={styles.card}>
                             {notice.imageData && (
                                 <div className={styles.cardImage}>
